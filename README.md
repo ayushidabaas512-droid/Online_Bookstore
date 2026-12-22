@@ -1,132 +1,111 @@
-# Online Bookstore — SQL Analysis
+# Online Bookstore — PostgreSQL SQL Analysis
 
-A PostgreSQL practice project for exploring a fictional online bookstore dataset with relational tables and business-oriented SQL queries.
+A PostgreSQL learning project using three related CSV datasets to practise relational database design and answer business-style questions with SQL.
 
 ## Project overview
 
-This project uses three related datasets:
+The project contains three related tables:
 
-- **Books** — book titles, authors, genres, publication years, prices and stock.
-- **Customers** — customer names, contact fields, cities and countries.
-- **Orders** — order dates, customers, books, quantities and order amounts.
+- **Books** — title, author, genre, publication year, price and recorded stock.
+- **Customers** — customer name, contact fields, city and country.
+- **Orders** — order date, customer, book, quantity and order amount.
 
-The SQL script creates the database schema and contains beginner-to-intermediate analysis queries using filtering, sorting, aggregation, joins and grouping.
-
-> **Dataset note:** The CSV files are included as project practice data. Do not treat names or contact details as verified real customer records. Replace or anonymise any data before using this project in a real business context.
+The SQL exercises cover filtering, sorting, joins, aggregation, grouping, HAVING, and NULL handling.
 
 ## Repository structure
 
 | File | Purpose |
 |---|---|
-| \`Books.csv\` | Book catalogue sample data |
-| \`Customers.csv\` | Customer sample data |
-| \`Orders.csv\` | Order sample data |
-| \`online_bookstore.sql\` | PostgreSQL database schema and analysis queries |
+| \`Books.csv\` | Book catalogue dataset |
+| \`Customers.csv\` | Customer dataset |
+| \`Orders.csv\` | Order dataset |
+| \`online_bookstore.sql\` | PostgreSQL database setup and analysis queries |
 
-## Tech stack
+## Technology
 
 - PostgreSQL
 - SQL
 - CSV datasets
 - Git and GitHub
 
-## Database schema
+## Database relationships
 
-\`\`\`text
-Books
------
-Book_ID (PK)
-Title
-Author
-Genre
-Published_Year
-Price
-Stock
-
-Customers
----------
-Customer_ID (PK)
-Name
-Email
-Phone
-City
-Country
-
-Orders
-------
-Order_ID (PK)
-Customer_ID (FK -> Customers.Customer_ID)
-Book_ID (FK -> Books.Book_ID)
-Order_Date
-Quantity
-Total_Amount
-\`\`\`
+- \`Books.book_id\` is the primary key of the Books table.
+- \`Customers.customer_id\` is the primary key of the Customers table.
+- \`Orders.customer_id\` references Customers.
+- \`Orders.book_id\` references Books.
 
 ## How to run
 
-### 1. Install PostgreSQL
+### 1. Prerequisites
 
-Install PostgreSQL and open the SQL Shell (\`psql\`) or another PostgreSQL client.
+Install PostgreSQL and use its command-line client, \`psql\`.
 
-### 2. Create the schema
+### 2. Create the database and tables
 
-Run \`online_bookstore.sql\` in \`psql\`. The script uses the PostgreSQL-specific \`\\c\` command, so run it in \`psql\` rather than a generic SQL editor that does not support psql meta-commands.
+From the repository directory, run:
 
-**Important:** The current SQL script creates the tables but does not import the CSV files automatically. Load the CSV data into the matching tables before running the analysis queries.
+\`\`\`bash
+psql -U postgres -f online_bookstore.sql
+\`\`\`
+
+The script uses psql-specific commands (\`\\gexec\` and \`\\connect\`), so run it with \`psql\`, not as plain SQL in a generic query editor.
+
+> **Important — table reset:** the current setup script drops and recreates the project tables. Running it again after importing data will delete the existing rows in those tables. Use it for a fresh setup only, and back up any data before rerunning it.
 
 ### 3. Import the CSV files
 
-After the tables have been created, use PostgreSQL's \`\\copy\` command from the directory containing the CSV files:
+After the tables are created, connect to the \`onlinebookstore\` database and run these commands from the folder containing the CSV files:
 
 \`\`\`sql
-\\copy Books(Book_ID, Title, Author, Genre, Published_Year, Price, Stock)
-FROM 'Books.csv' WITH (FORMAT csv, HEADER true);
-
-\\copy Customers(Customer_ID, Name, Email, Phone, City, Country)
-FROM 'Customers.csv' WITH (FORMAT csv, HEADER true);
-
-\\copy Orders(Order_ID, Customer_ID, Book_ID, Order_Date, Quantity, Total_Amount)
-FROM 'Orders.csv' WITH (FORMAT csv, HEADER true, DATEFORMAT 'MDY');
+\\copy books(book_id, title, author, genre, published_year, price, stock) FROM 'Books.csv' WITH (FORMAT csv, HEADER true);
+\\copy customers(customer_id, name, email, phone, city, country) FROM 'Customers.csv' WITH (FORMAT csv, HEADER true);
+\\copy orders(order_id, customer_id, book_id, order_date, quantity, total_amount) FROM 'Orders.csv' WITH (FORMAT csv, HEADER true, DATEFORMAT 'MDY');
 \`\`\`
 
-If your files are stored elsewhere, replace the file paths with the correct local paths. Run the import commands only once on a freshly created schema to avoid duplicate primary-key values.
+Change the file paths if the CSV files are stored elsewhere. Import into a newly created schema only; importing the same files again can cause duplicate primary-key errors.
 
-### 4. Run the analysis queries
+### 4. Run the analysis
 
-Execute the query sections in \`online_bookstore.sql\` after loading the data. The script includes examples such as:
+Execute the query sections in \`online_bookstore.sql\` after importing the CSV files. Examples include:
 
 - Filtering books by genre and publication year.
 - Finding customers by country.
-- Reviewing orders within a date range.
-- Calculating total stock and order amounts.
-- Identifying the most expensive and most frequently ordered books.
-- Summarising books sold by genre and author.
-- Finding customers with multiple orders.
+- Reviewing orders in a date range.
+- Summarising recorded stock and order values.
+- Identifying expensive and frequently ordered books.
+- Summarising units ordered by genre and author.
+- Finding customers with multiple orders or higher cumulative order value.
 
 ## Skills demonstrated
 
 - Relational database design and primary/foreign keys
 - SELECT, WHERE, DISTINCT and ORDER BY
-- Aggregate functions: SUM, AVG and COUNT
+- SUM, AVG and COUNT
 - GROUP BY and HAVING
 - INNER JOIN and LEFT JOIN
-- NULL handling with COALESCE
+- COALESCE and NULL handling
 - Translating business questions into SQL queries
 
-## Current limitations and next improvements
+## Data assumptions and limitations
 
-This is a learning project, not a production bookstore system. Before treating the results as business metrics, validate the dataset and business definitions. In particular, clarify whether \`Books.Stock\` represents opening stock or current stock before calculating remaining inventory, and aggregate customer spending by customer/city when answering total-spend questions.
+This is a learning project, not a production bookstore system. Validate the dataset and business definitions before treating any output as a business metric.
 
-Potential next steps:
+- Confirm that the CSV data is synthetic or appropriately anonymised before sharing it publicly. Do not expose real customer contact details.
+- The stock estimate query assumes \`Books.stock\` is opening stock before the listed orders. If it is already current stock, subtracting orders again would be incorrect.
+- The order-value total is a sum of the supplied \`total_amount\` field; it is not independently verified accounting revenue.
+- Customer spend is aggregated across their orders for the city-spend analysis.
 
-1. Add a data dictionary and documented assumptions.
+## Further improvements
+
+1. Add a data dictionary and explicit dataset provenance.
 2. Validate row counts, nulls, duplicate IDs and foreign-key relationships.
-3. Separate schema creation, data loading and analysis queries into dedicated SQL files.
-4. Add query result screenshots and explain the business insight from each result.
-5. Add reproducible checks or tests for important query outputs.
+3. Separate schema creation, CSV loading and analysis queries into dedicated files.
+4. Add verified query outputs and explain the business insight from each result.
+5. Add reproducible checks for important query outputs.
 
 ## Author
 
 **Ayushi Dabaas**
 
-This repository is a portfolio learning project demonstrating SQL and relational database fundamentals.
+A portfolio learning project demonstrating SQL and relational database fundamentals.
