@@ -55,12 +55,13 @@ The script uses psql-specific commands (\`\\gexec\` and \`\\connect\`), so run i
 
 ### 3. Import the CSV files
 
-After the tables are created, connect to the \`onlinebookstore\` database and run these commands from the folder containing the CSV files:
+After the tables are created, connect to the \`onlinebookstore\` database and run these commands from the folder containing the CSV files. The date style below assumes the dates in Orders.csv use month/day/year format; change it if the source file uses another format.
 
 \`\`\`sql
+SET datestyle TO 'MDY';
 \\copy books(book_id, title, author, genre, published_year, price, stock) FROM 'Books.csv' WITH (FORMAT csv, HEADER true);
 \\copy customers(customer_id, name, email, phone, city, country) FROM 'Customers.csv' WITH (FORMAT csv, HEADER true);
-\\copy orders(order_id, customer_id, book_id, order_date, quantity, total_amount) FROM 'Orders.csv' WITH (FORMAT csv, HEADER true, DATEFORMAT 'MDY');
+\\copy orders(order_id, customer_id, book_id, order_date, quantity, total_amount) FROM 'Orders.csv' WITH (FORMAT csv, HEADER true);
 \`\`\`
 
 Change the file paths if the CSV files are stored elsewhere. Import into a newly created schema only; importing the same files again can cause duplicate primary-key errors.
