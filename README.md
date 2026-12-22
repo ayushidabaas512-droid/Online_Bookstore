@@ -62,6 +62,11 @@ SET datestyle TO 'MDY';
 \\copy books(book_id, title, author, genre, published_year, price, stock) FROM 'Books.csv' WITH (FORMAT csv, HEADER true);
 \\copy customers(customer_id, name, email, phone, city, country) FROM 'Customers.csv' WITH (FORMAT csv, HEADER true);
 \\copy orders(order_id, customer_id, book_id, order_date, quantity, total_amount) FROM 'Orders.csv' WITH (FORMAT csv, HEADER true);
+
+-- Advance SERIAL sequences after importing explicit IDs.
+SELECT setval(pg_get_serial_sequence('books', 'book_id'), COALESCE(MAX(book_id), 1), COUNT(*) > 0) FROM books;
+SELECT setval(pg_get_serial_sequence('customers', 'customer_id'), COALESCE(MAX(customer_id), 1), COUNT(*) > 0) FROM customers;
+SELECT setval(pg_get_serial_sequence('orders', 'order_id'), COALESCE(MAX(order_id), 1), COUNT(*) > 0) FROM orders;
 \`\`\`
 
 Change the file paths if the CSV files are stored elsewhere. Import into a newly created schema only; importing the same files again can cause duplicate primary-key errors.
